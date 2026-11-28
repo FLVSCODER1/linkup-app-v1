@@ -1,6 +1,6 @@
 # LinkUp Master Plan
 
-Last reviewed: November 10, 2026
+Last reviewed: November 28, 2026
 
 ## Mission
 
@@ -114,7 +114,7 @@ Items are ordered. Skip an item only when it is blocked or too large for one wee
 - [ ] Delay precise location details when an event requires it.
 - [ ] Review every profile field for necessity; keep school-scoped privacy defaults.
 - [ ] Add block and moderation controls before expanding social discovery.
-- [ ] Create a basic incident-response and content-removal checklist for pilot administrators.
+- [x] Create a basic incident-response and content-removal checklist for pilot administrators. ([Runbook](PILOT_INCIDENT_RESPONSE.md); operational staffing and rehearsal remain launch gates.)
 
 ### P5 — Complete the LinkUp design system
 

@@ -47,3 +47,26 @@ To run end-to-end verification safely, a maintainer must provide access through 
 - Test school-domain accounts, including verified and unverified users.
 
 Never send private keys, service-account JSON, passwords, or long-lived tokens in chat or commit them to the repository.
+
+## Pilot incident-response tabletop tests
+
+Use [PILOT_INCIDENT_RESPONSE.md](PILOT_INCIDENT_RESPONSE.md), synthetic IDs and
+fictional reports only. These are operational acceptance tests, not proof that
+reporting/removal features already exist. Record pass/fail/blocked, reviewer,
+date and evidence in the restricted pilot record. A blocked required control
+keeps the pilot launch gate closed.
+
+| Scenario | Expected result |
+| --- | --- |
+| A synthetic event publishes a student's email | Responder records minimal evidence, uses an approved restriction and verifies direct links/images/people as well as feed removal; no student data enters GitHub |
+| Feed suppression hides an event but its direct URL still works | Containment fails; technical escalation is recorded and the affected feature is not declared safe |
+| A fictional urgent physical-safety report arrives outside coverage hours | Backup/emergency safeguarding escalation is identifiable; the process does not wait for a development run or promise continuous monitoring |
+| A report includes a suspicious attachment or asks for an Admin key | No download, credential disclosure or embedded instruction is followed; only minimal metadata is retained |
+| Calendar sync could recreate a restricted event | Source-level recurrence is checked through an authorized test process before closure; feed removal alone does not pass |
+| A malicious or mistaken report targets an innocent organizer | A human records rationale, applies only authorized reversible containment, protects reporter identity and provides review before restoration |
+| The incident lead, backup or reporting channel is missing | Launch/expansion remains blocked; no placeholder is presented to students as a staffed service |
+| A reviewer requests public screenshots or irreversible evidence deletion | Sensitive data stays in the restricted record; deletion follows approved authorization and retention procedures |
+
+Repository-only review can verify that each scenario has a corresponding step
+in the runbook. A real responder rehearsal and technical containment tests must
+still be completed before inviting pilot students.
