@@ -18,6 +18,7 @@ describe("AppChrome route selection", () => {
     "/signup",
     "/request-school",
     "/beta",
+    "/status",
     "/profile/setup",
     "/verify-email",
     "/admin",
