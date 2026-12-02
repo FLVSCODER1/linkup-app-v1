@@ -70,7 +70,7 @@ Items are ordered. Skip an item only when it is blocked or too large for one wee
 - [ ] Add privacy-respecting analytics for landing-page visits, signup starts, completed profiles, event views, saves, RSVPs, shares, and external club-link clicks.
 - [x] Add a lightweight production smoke-test checklist and automated public-route checks.
 - [x] Audit dependency, Firebase, Vercel, and environment configuration; document only actionable problems.
-- [ ] Add a public status/version surface so preview and production builds are easy to identify.
+- [x] Add a public status/version surface so preview and production builds are easy to identify. See `/status` and `docs/BUILD_STATUS.md`.
 
 ### P1 — Make the core event lifecycle dependable
 

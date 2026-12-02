@@ -68,6 +68,13 @@ const checks = [
     includes: ["This page didn&#x27;t make the guest list."],
     excludes: ["Sign out"],
   },
+  {
+    path: "/status",
+    status: 200,
+    contentType: "text/html",
+    includes: ["LinkUp build status", "Package version", "Build environment", "Source revision", 'name="robots" content="noindex, nofollow"', 'name="googlebot" content="noindex, nofollow"'],
+    excludes: ["Sign out"],
+  },
 ];
 
 let server;

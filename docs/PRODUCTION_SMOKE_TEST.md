@@ -23,6 +23,7 @@ The automated check verifies:
 - Search metadata, the canonical tag, and the Open Graph image tag are present.
 - `robots.txt`, `sitemap.xml`, and the generated social image are available with the expected content types.
 - An unknown route returns the public 404 page without a `Sign out` control.
+- `/status` exposes build labels without authenticated navigation and asks search engines not to index it.
 
 ## Manual production checklist
 
@@ -51,6 +52,7 @@ Use a dedicated test account. Do not use another student's account or production
 
 - [ ] GitHub validation and the Vercel production deployment both succeeded for the same commit.
 - [ ] The production URL serves the expected release, not a preview or stale branch.
+- [ ] Open `/status` from the login page and compare its source revision with the deployment. Check the build environment; a promoted preview retains its build-time label. Missing metadata is not proof of production.
 - [ ] Browser console and Vercel logs show no new repeated error during the tested paths.
 - [ ] Record the commit, date, device/browser, and any failed step in the pull request or release notes.
 
