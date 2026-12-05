@@ -15,12 +15,14 @@ import {
   serverTimestamp,
   setDoc,
   Timestamp,
+  type Firestore,
   updateDoc,
   where,
 } from "firebase/firestore";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import { EVENT_CATEGORIES } from "../events/categories";
+import { DRAFT_CONFLICT_MESSAGE, saveDraftEdits } from "../events/save-draft";
 
 const projectId = "demo-linkup";
 let testEnvironment: RulesTestEnvironment;
@@ -478,6 +480,57 @@ describe("LinkUp Firestore trust boundaries", () => {
     await assertFails(updateDoc(eventRef, { visibility: "public" }));
     await assertFails(updateDoc(eventRef, { school: "Beta High" }));
     await assertFails(updateDoc(eventRef, { district: "Other District" }));
+  });
+
+  it("allows draft edits, publication and live edits without resetting the publication time", async () => {
+    const db = firestoreFor("alpha-student");
+    const ref = doc(db, "events", "draft-publication");
+    await assertSucceeds(setDoc(ref, hostEventData({ status: "draft", publishedAt: null })));
+    // Rules Unit Testing exposes compat types; the modular SDK unwraps them.
+    await assertSucceeds(saveDraftEdits(db as unknown as Firestore, ref.id, { title: "Revised draft title" }));
+    await assertSucceeds(updateDoc(ref, {
+      status: "published", publishedAt: serverTimestamp(), updatedAt: serverTimestamp(),
+    }));
+    const publishedAt = (await getDoc(ref)).data()?.publishedAt;
+    await assertSucceeds(updateDoc(ref, { title: "Revised live title", updatedAt: serverTimestamp() }));
+    expect((await getDoc(ref)).data()?.publishedAt).toEqual(publishedAt);
+  });
+
+  it.each(["published", "cancelled"])("rejects direct draft updates, merges and replacements over %s events", async (status) => {
+    const db = firestoreFor("alpha-student");
+    const ref = doc(db, "events", `protected-${status}`);
+    await assertSucceeds(setDoc(ref, hostEventData()));
+    if (status === "cancelled") {
+      await assertSucceeds(updateDoc(ref, { status, updatedAt: serverTimestamp() }));
+    }
+    const before = (await getDoc(ref)).data()!;
+    const patch = { title: "Stale draft title", status: "draft", publishedAt: null, updatedAt: serverTimestamp() };
+    await assertFails(updateDoc(ref, patch));
+    await assertFails(setDoc(ref, patch, { merge: true }));
+    await assertFails(setDoc(ref, { ...before, ...patch }));
+    expect((await getDoc(ref)).data()).toEqual(before);
+  });
+
+  it("preserves a published event when a second editor attempts a stale draft save", async () => {
+    const db = firestoreFor("alpha-student");
+    const ref = doc(db, "events", "two-editor-draft");
+    await assertSucceeds(setDoc(ref, hostEventData({ status: "draft", publishedAt: null })));
+    // Editor A loaded the draft, then editor B published it before A saved.
+    await getDoc(ref);
+    await assertSucceeds(updateDoc(ref, {
+      status: "published", publishedAt: serverTimestamp(), updatedAt: serverTimestamp(),
+    }));
+    const before = (await getDoc(ref)).data();
+    await expect(saveDraftEdits(db as unknown as Firestore, ref.id, { title: "Stale editor A" }))
+      .rejects.toThrow(DRAFT_CONFLICT_MESSAGE);
+    expect((await getDoc(ref)).data()).toEqual(before);
+  });
+
+  it("does not grant another user permission to save someone else's draft", async () => {
+    const hostDb = firestoreFor("alpha-student");
+    await assertSucceeds(setDoc(doc(hostDb, "events", "private-draft-save"), hostEventData({ status: "draft", publishedAt: null })));
+    await assertFails(saveDraftEdits(firestoreFor("beta-student") as unknown as Firestore, "private-draft-save", { title: "Intrusion" }));
+    expect((await getDoc(doc(hostDb, "events", "private-draft-save"))).data()?.title).toBe("Robotics meetup");
   });
 
   it("keeps identity assignment server-only and school fields immutable", async () => {

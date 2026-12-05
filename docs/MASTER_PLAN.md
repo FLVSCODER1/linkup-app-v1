@@ -76,7 +76,7 @@ Items are ordered. Skip an item only when it is blocked or too large for one wee
 
 - [ ] Move event create, update, publish, and delete operations behind verified server endpoints.
 - [ ] Finish draft UX: explicit save state, timestamps, delete confirmation, and reliable navigation.
-- [ ] Prevent a new draft from accidentally overwriting a published event.
+- [x] Prevent a new draft from accidentally overwriting a published event. Draft saves recheck current state transactionally; rules reject draft updates/replacements over published or cancelled events. See `docs/DRAFT_SAVE_SAFETY.md`.
 - [ ] Add event cancellation with attendee-facing status and organizer guidance.
 - [ ] Add host preview and duplicate-event flows.
 - [ ] Harden image uploads: HEIC support, progress, retry, replacement, and orphan cleanup.
