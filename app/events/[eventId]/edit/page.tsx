@@ -14,6 +14,7 @@ import { auth, db } from "../../../lib/firebase";
 import { toDateTimeLocal, validateEventInput, type EventFormInput } from "../../../lib/events/management";
 import type { FeedEvent } from "../../../lib/events/types";
 import { getOwnedEventForEditing } from "../../../lib/events/queries";
+import { saveDraftEdits } from "../../../lib/events/save-draft";
 import {
   compressEventCover,
   deleteEventCover,
@@ -66,10 +67,11 @@ export default function EditEventPage() {
     if (!validation.valid) return setMessage(validation.error);
     try {
       setSubmitting(true);
+      setMessage("");
       const value = validation.value;
       const user = auth.currentUser;
       if (!user) throw new Error("Sign in again to update this event.");
-      await updateDoc(doc(db, "events", eventId), {
+      const changes = {
           title: value.title,
           description: value.description,
           location: value.location,
@@ -89,7 +91,12 @@ export default function EditEventPage() {
                 : serverTimestamp()
               : null,
           updatedAt: serverTimestamp(),
-      });
+      };
+      if (status === "draft") {
+        await saveDraftEdits(db, eventId, changes);
+      } else {
+        await updateDoc(doc(db, "events", eventId), changes);
+      }
       if (coverFile) {
         await uploadEventCover(user, eventId, await compressEventCover(coverFile));
       } else if (coverRemoved && coverImageUrl) {
