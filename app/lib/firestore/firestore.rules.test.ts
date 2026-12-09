@@ -7,6 +7,7 @@ import {
 } from "@firebase/rules-unit-testing";
 import {
   collection,
+  deleteDoc,
   doc,
   getDoc,
   getDocs,
@@ -478,6 +479,16 @@ describe("LinkUp Firestore trust boundaries", () => {
     await assertFails(updateDoc(eventRef, { visibility: "public" }));
     await assertFails(updateDoc(eventRef, { school: "Beta High" }));
     await assertFails(updateDoc(eventRef, { district: "Other District" }));
+  });
+
+  it.each(["alpha-draft", "alpha-host-event"])("requires server deletion even for the verified host of %s", async (id) => {
+    const ref = doc(firestoreFor("alpha-student"), "events", id);
+    await assertFails(deleteDoc(ref));
+    expect((await getDoc(ref)).exists()).toBe(true);
+  });
+
+  it("does not let another student delete an event directly", async () => {
+    await assertFails(deleteDoc(doc(firestoreFor("beta-student"), "events", "alpha-host-event")));
   });
 
   it("keeps identity assignment server-only and school fields immutable", async () => {

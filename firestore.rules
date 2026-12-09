@@ -336,8 +336,9 @@ service cloud.firestore {
           )
         );
 
-      allow delete: if isVerified()
-        && request.auth.uid == resource.data.createdBy;
+      // Host deletion uses a verified server transaction with a current-state
+      // precondition; older clients cannot bypass it or race image cleanup.
+      allow delete: if false;
     }
 
     match /events/{eventId}/attendees/{userId} {

@@ -68,6 +68,13 @@ const checks = [
     contentType: "image/png",
   },
   {
+    path: "/api/events/smoke-no-write/deletion",
+    method: "DELETE",
+    status: 401,
+    contentType: "application/json",
+    includes: ["Sign in with a verified account."],
+  },
+  {
     path: "/smoke-test-missing-page",
     status: 404,
     contentType: "text/html",
@@ -130,6 +137,7 @@ async function waitForServer() {
 
 async function runCheck(check) {
   const response = await fetch(`${baseUrl}${check.path}`, {
+    method: check.method || "GET",
     redirect: "follow",
     signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
   });
