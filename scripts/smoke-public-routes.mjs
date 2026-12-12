@@ -68,6 +68,13 @@ const checks = [
     contentType: "image/png",
   },
   {
+    path: "/api/events",
+    method: "POST",
+    status: 401,
+    contentType: "application/json",
+    includes: ["Unauthorized"],
+  },
+  {
     path: "/api/events/smoke-no-write/deletion",
     method: "DELETE",
     status: 401,

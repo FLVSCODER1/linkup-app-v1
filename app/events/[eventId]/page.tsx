@@ -19,7 +19,9 @@ import { normalizeCategory } from "../../lib/events/categories";
 import { hasVerifiedAccount } from "../../lib/auth/verification";
 import { canUserAccessEvent } from "../../lib/events/access";
 import { ALLOW_HOST_RSVP_PREVIEW } from "../../lib/events/attendance";
-import { formatEventDateRange } from "../../lib/events/date";
+import { formatEventDateRange, toDate } from "../../lib/events/date";
+import { createHostedEvent } from "../../lib/events/create-event";
+import { validateEventInput } from "../../lib/events/management";
 import type { FeedEvent, UserProfile } from "../../lib/events/types";
 import EventCoverImage from "../../components/events/EventCoverImage";
 
@@ -123,37 +125,19 @@ export default function EventDetailsPage() {
     if (!user || !event || event.createdBy !== user.uid) return;
     try {
       setDuplicating(true);
-      const duplicateId = `${event.id}-copy-${Date.now()}`;
-      await setDoc(doc(db, "events", duplicateId), {
+      const validation = validateEventInput({
         title: `Copy of ${event.title || "Untitled Event"}`.slice(0, 100),
         description: event.description || "",
         location: event.location || "TBD",
         category: normalizeCategory(event.category),
-        district: event.district,
-        school: event.school,
         visibility: event.visibility === "district" ? "district" : "school",
-        status: "draft",
-        createdBy: user.uid,
-        hostName: event.hostName || "Student host",
-        source: "user-posted",
-        imported: false,
-        coverImageUrl: null,
-        coverImagePublicId: null,
-        startTime: event.startTime,
-        endTime: event.endTime || null,
-        capacity: event.capacity || null,
-        rsvpDeadline: event.rsvpDeadline || null,
-        attendeeCount: 0,
-        moderationStatus: "pending",
-        suppressionReason: null,
-        relevanceScore: 0,
-        aiCategory: null,
-        reviewedAt: null,
-        reviewedBy: null,
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp(),
-        publishedAt: null,
+        startTime: toDate(event.startTime)?.toISOString() ?? "",
+        endTime: toDate(event.endTime)?.toISOString() ?? "",
+        capacity: event.capacity ? String(event.capacity) : "",
+        rsvpDeadline: toDate(event.rsvpDeadline)?.toISOString() ?? "",
       });
+      if (!validation.valid) throw new Error(validation.error);
+      const duplicateId = await createHostedEvent(user, validation.value, "draft");
       router.push(`/events/${duplicateId}/edit`);
     } catch (error: unknown) {
       setMessage(getErrorMessage(error, "Failed to duplicate event."));
