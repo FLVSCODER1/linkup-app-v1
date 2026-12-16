@@ -18,6 +18,7 @@ import NavMenu from "../../components/layout/NavMenu";
 import BackButton from "../../components/ui/BackButton";
 import { getErrorMessage } from "../../lib/errors";
 import { hasVerifiedAccount } from "../../lib/auth/verification";
+import { schoolmateQuery } from "../../lib/firestore/people-query";
 import type {
   EventPreferenceDocument,
   UserProfileDocument,
@@ -66,6 +67,9 @@ export default function PeoplePage() {
         }
 
         const currentUser = currentUserSnap.data() as UserProfileDocument;
+        const usersQuery = schoolmateQuery(
+          collection(db, "users"), currentUser.school, currentUser.district
+        );
 
         const currentPrefSnap = await getDoc(
           doc(db, "eventPreferences", `${firebaseUser.uid}_${eventId}`)
@@ -99,16 +103,6 @@ export default function PeoplePage() {
             where("school", "==", currentUser.school)
           )
         );
-
-        const usersQuery = currentUser.school
-          ? query(
-              collection(db, "users"),
-              where("school", "==", currentUser.school)
-            )
-          : query(
-              collection(db, "users"),
-              where("district", "==", currentUser.district)
-            );
 
         const usersSnap = await getDocs(usersQuery);
 

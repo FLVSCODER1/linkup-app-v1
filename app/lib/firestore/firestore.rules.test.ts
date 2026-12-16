@@ -21,6 +21,7 @@ import {
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import { EVENT_CATEGORIES } from "../events/categories";
+import { schoolmateQuery } from "./people-query";
 import { initializeApp as initializeAdminApp } from "firebase-admin/app";
 import { getFirestore as getAdminFirestore } from "firebase-admin/firestore";
 import { migrateProfile, migratePrivateProfiles } from "../../../scripts/lib/migrate-private-profiles.mjs";
@@ -216,7 +217,11 @@ describe("LinkUp Firestore trust boundaries", () => {
   it("migrates legacy private fields without breaking school profile queries", async () => {
     await testEnvironment.withSecurityRulesDisabled(async (context) => {
       await setDoc(doc(context.firestore(), "users", "peer"), {
-        school: "Alpha High", district: "Test District", email: "private@example.edu", lastName: "Student",
+        school: "Alpha High", district: "Test District", displayName: "Peer S.",
+        email: "private@example.edu", lastName: "Student",
+      });
+      await setDoc(doc(context.firestore(), "users", "same-name-other-district"), {
+        school: "Alpha High", district: "Other District", displayName: "Other Student",
       });
     });
     expect((await migrateProfile(migrationDb, "peer")).status).toBe("pending");
@@ -224,10 +229,18 @@ describe("LinkUp Firestore trust boundaries", () => {
     expect((await migrationDb.doc("users/peer").get()).data()?.email).toBe("private@example.edu");
     expect((await migrateProfile(migrationDb, "peer", true)).status).toBe("migrated");
     const profile = (await migrationDb.doc("users/peer").get()).data();
-    expect(profile).toEqual({ school: "Alpha High", district: "Test District" });
+    expect(profile).toEqual({ school: "Alpha High", district: "Test District", displayName: "Peer S." });
     expect((await migrationDb.doc("privateUserProfiles/peer").get()).data()).toMatchObject({ email: "private@example.edu", lastName: "Student" });
     expect((await migrateProfile(migrationDb, "peer", true)).status).toBe("clean");
-    await assertSucceeds(getDocs(query(collection(firestoreFor("alpha-student"), "users"), where("school", "==", "Alpha High"), where("district", "==", "Test District"))));
+    const viewer = firestoreFor("alpha-student");
+    const users = collection(viewer, "users");
+    const list = await assertSucceeds(getDocs(schoolmateQuery(users, "Alpha High", "Test District")));
+    expect(list.docs.map((d) => d.id).sort()).toEqual(["alpha-student", "peer"]);
+    expect(list.docs.find((d) => d.id === "peer")?.data()).toEqual(profile);
+    const detail = await assertSucceeds(getDoc(doc(viewer, "users", "peer")));
+    expect(detail.data()).toEqual(profile);
+    await assertFails(getDoc(doc(viewer, "users", "same-name-other-district")));
+    await assertFails(getDoc(doc(viewer, "privateUserProfiles", "peer")));
     await assertSucceeds(getDoc(doc(firestoreFor("peer"), "users", "peer")));
     await assertFails(getDoc(doc(firestoreFor("peer"), "privateUserProfiles", "peer")));
   });
