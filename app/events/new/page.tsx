@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { onAuthStateChanged } from "firebase/auth";
-import { deleteDoc, doc, getDoc, serverTimestamp, setDoc, Timestamp } from "firebase/firestore";
+import { doc, getDoc, serverTimestamp, setDoc, Timestamp } from "firebase/firestore";
 
 import EventForm from "../../components/events/EventForm";
 import NavMenu from "../../components/layout/NavMenu";
@@ -17,6 +17,7 @@ import {
   uploadEventCover,
 } from "../../lib/events/cover-images";
 import { DEFAULT_EVENT_CATEGORY } from "../../lib/events/categories";
+import { deleteHostedEvent } from "../../lib/events/delete-event";
 import type { UserProfile } from "../../lib/events/types";
 
 const emptyEvent: EventFormInput = {
@@ -100,7 +101,7 @@ export default function NewEventPage() {
         try {
           await uploadEventCover(user, eventId, coverBlob);
         } catch (error) {
-          await deleteDoc(doc(db, "events", eventId)).catch(() => undefined);
+          await deleteHostedEvent(user, eventId, status).catch(() => undefined);
           throw error;
         }
       }

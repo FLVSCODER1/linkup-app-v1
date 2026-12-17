@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { onAuthStateChanged } from "firebase/auth";
-import { deleteDoc, doc, serverTimestamp, Timestamp, updateDoc } from "firebase/firestore";
+import { doc, serverTimestamp, Timestamp, updateDoc } from "firebase/firestore";
 
 import EventForm from "../../../components/events/EventForm";
 import NavMenu from "../../../components/layout/NavMenu";
@@ -14,6 +14,7 @@ import { auth, db } from "../../../lib/firebase";
 import { toDateTimeLocal, validateEventInput, type EventFormInput } from "../../../lib/events/management";
 import type { FeedEvent } from "../../../lib/events/types";
 import { getOwnedEventForEditing } from "../../../lib/events/queries";
+import { deleteHostedEvent } from "../../../lib/events/delete-event";
 import {
   compressEventCover,
   deleteEventCover,
@@ -113,15 +114,8 @@ export default function EditEventPage() {
       setSubmitting(true);
       const user = auth.currentUser;
       if (!user) throw new Error("Sign in again to delete this event.");
-      if (coverImageUrl) {
-        // The event must remain deletable during an external image-service
-        // outage. A failed cleanup can leave one orphaned image, but it must
-        // not trap the host's event in Firestore.
-        await deleteEventCover(user, eventId).catch((error: unknown) => {
-          console.warn("Event image cleanup failed:", error);
-        });
-      }
-      await deleteDoc(doc(db, "events", eventId));
+      if (!publication.status) throw new Error("Reload the event before deleting it.");
+      await deleteHostedEvent(user, eventId, publication.status);
       router.replace("/events");
     } catch (error: unknown) {
       setMessage(getErrorMessage(error, "Failed to delete event."));

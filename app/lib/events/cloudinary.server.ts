@@ -80,7 +80,7 @@ export async function uploadCloudinaryEventCover(eventId: string, file: File) {
   return { publicId, url: url.toString() };
 }
 
-export async function deleteCloudinaryEventCover(publicId: string) {
+export async function deleteCloudinaryEventCover(publicId: string, signal?: AbortSignal) {
   const config = getConfig();
   if (!publicId.startsWith(`${EVENT_COVER_FOLDER}/`)) {
     throw new Error("This image cannot be deleted.");
@@ -96,7 +96,7 @@ export async function deleteCloudinaryEventCover(publicId: string) {
 
   const response = await fetch(
     `${CLOUDINARY_API_BASE}/${encodeURIComponent(config.cloudName)}/image/destroy`,
-    { method: "POST", body: data }
+    { method: "POST", body: data, signal }
   );
   await readCloudinaryResponse(response);
 }
