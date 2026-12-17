@@ -64,5 +64,20 @@ social discovery.
    accounts. Repeat the dry-run, then reopen writes and monitor for recurrence.
 
 The script itself never deploys, backs up, restores or modifies credentials.
+
+### People screen verification
+
+The People list uses both stored school and district names as equality filters.
+School names can repeat across districts. A school-only or district-only query
+does not satisfy the peer-read rule; missing assignment data must not broaden
+the query. No change to deployed rules or indexes is part of this fix.
+
+The rules suite exercises the list's actual query and the detail document read
+as a schoolmate after migrating a synthetic peer. Before rollout, use a dedicated
+test project and verified test users with eligible preferences for the same event:
+open **People**, find the peer by display name, then open **View profile**. Check
+that a same-named school in another district is not listed, that neither screen
+shows email or legal surname, and that an incomplete assignment cannot enumerate
+peers. Emulator coverage is not browser sign-off or approval to migrate production.
 Rollback must never restore emails into public documents. If app rollback is
 needed, keep profile writes paused until a privacy-safe writer is available.
