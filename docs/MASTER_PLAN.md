@@ -1,6 +1,6 @@
 # LinkUp Master Plan
 
-Last reviewed: November 10, 2026
+Last reviewed: November 28, 2026
 
 ## Mission
 
@@ -62,6 +62,14 @@ An item is complete only when:
 
 ## Work queue
 
+### Security review follow-up — before growth work
+
+- [x] Protect legacy email-bearing profiles, make new profile emails private, lock existing school assignments, and authorize interest signals.
+- [ ] Approve and run a backed-up migration of legacy public profile email/surname fields; verify people screens against migrated test data before rollout.
+- [x] Add an explicit-project, dry-run-first private-profile migration with conflict protection, transactional writes, pagination and restart tests.
+- [ ] Bound calendar downloads while streaming and close private-address/DNS validation gaps.
+- [ ] Verify the complete event lifecycle and establish reporting/blocking plus a responsible moderation contact before pilot expansion.
+
 Items are ordered. Skip an item only when it is blocked or too large for one weekly pull request; record why in the new pull request.
 
 ### P0 — Restore momentum and make growth measurable
@@ -70,7 +78,7 @@ Items are ordered. Skip an item only when it is blocked or too large for one wee
 - [ ] Add privacy-respecting analytics for landing-page visits, signup starts, completed profiles, event views, saves, RSVPs, shares, and external club-link clicks.
 - [x] Add a lightweight production smoke-test checklist and automated public-route checks.
 - [x] Audit dependency, Firebase, Vercel, and environment configuration; document only actionable problems.
-- [ ] Add a public status/version surface so preview and production builds are easy to identify.
+- [x] Add a public status/version surface so preview and production builds are easy to identify. See `/status` and `docs/BUILD_STATUS.md`.
 
 ### P1 — Make the core event lifecycle dependable
 
@@ -114,7 +122,7 @@ Items are ordered. Skip an item only when it is blocked or too large for one wee
 - [ ] Delay precise location details when an event requires it.
 - [ ] Review every profile field for necessity; keep school-scoped privacy defaults.
 - [ ] Add block and moderation controls before expanding social discovery.
-- [ ] Create a basic incident-response and content-removal checklist for pilot administrators.
+- [x] Create a basic incident-response and content-removal checklist for pilot administrators. ([Runbook](PILOT_INCIDENT_RESPONSE.md); operational staffing and rehearsal remain launch gates.)
 
 ### P5 — Complete the LinkUp design system
 

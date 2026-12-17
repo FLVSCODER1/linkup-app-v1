@@ -13,6 +13,12 @@ const baseUrl = (configuredBaseUrl || `http://127.0.0.1:${LOCAL_PORT}`).replace(
 
 const checks = [
   {
+    path: "/api/auth/profile",
+    status: 401,
+    contentType: "application/json",
+    includes: ["Unauthorized"],
+  },
+  {
     path: "/",
     status: 200,
     contentType: "text/html",
@@ -66,6 +72,13 @@ const checks = [
     status: 404,
     contentType: "text/html",
     includes: ["This page didn&#x27;t make the guest list."],
+    excludes: ["Sign out"],
+  },
+  {
+    path: "/status",
+    status: 200,
+    contentType: "text/html",
+    includes: ["LinkUp build status", "Package version", "Build environment", "Source revision", 'name="robots" content="noindex, nofollow"', 'name="googlebot" content="noindex, nofollow"'],
     excludes: ["Sign out"],
   },
 ];
