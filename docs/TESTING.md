@@ -14,6 +14,10 @@ Every pull request must pass:
 
 Security-sensitive changes also require Firestore Rules Emulator tests before release.
 
+Draft overwrite protection: see [Draft save safety](DRAFT_SAVE_SAFETY.md) for the
+two-tab regression scenario and explicit limits of the client transaction/rules
+boundary. Run `npm test` and `npm run test:rules` before reviewing this change.
+
 ## Existing feature baseline
 
 | Area | Feature | Automated/static coverage | Firebase/browser verification | Current status |

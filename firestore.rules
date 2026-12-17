@@ -314,6 +314,7 @@ service cloud.firestore {
         && (
           (
             request.resource.data.status == 'draft'
+            && resource.data.status == 'draft'
             && request.resource.data.publishedAt == null
           )
           || (
