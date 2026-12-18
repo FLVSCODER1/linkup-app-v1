@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { onAuthStateChanged } from "firebase/auth";
-import { doc, getDoc, serverTimestamp, setDoc, Timestamp } from "firebase/firestore";
+import { doc, getDoc } from "firebase/firestore";
 
 import EventForm from "../../components/events/EventForm";
 import NavMenu from "../../components/layout/NavMenu";
@@ -18,6 +18,7 @@ import {
 } from "../../lib/events/cover-images";
 import { DEFAULT_EVENT_CATEGORY } from "../../lib/events/categories";
 import { deleteHostedEvent } from "../../lib/events/delete-event";
+import { createHostedEvent } from "../../lib/events/create-event";
 import type { UserProfile } from "../../lib/events/types";
 
 const emptyEvent: EventFormInput = {
@@ -31,10 +32,6 @@ const emptyEvent: EventFormInput = {
   rsvpDeadline: "",
   visibility: "school",
 };
-
-function slugify(text: string) {
-  return text.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
-}
 
 export default function NewEventPage() {
   const router = useRouter();
@@ -65,38 +62,8 @@ export default function NewEventPage() {
       setSubmitting(true);
       setMessage("");
       const value = validation.value;
-      const eventId = `${slugify(value.title)}-${Date.now()}`;
       const coverBlob = coverFile ? await compressEventCover(coverFile) : null;
-      await setDoc(doc(db, "events", eventId), {
-        title: value.title,
-        description: value.description,
-        location: value.location,
-        category: value.category,
-        district: profile.district,
-        school: profile.school,
-        visibility: value.visibility,
-        status,
-        createdBy: user.uid,
-        hostName: profile.displayName || "Student host",
-        source: "user-posted",
-        imported: false,
-        startTime: Timestamp.fromDate(value.startTime),
-        endTime: value.endTime ? Timestamp.fromDate(value.endTime) : null,
-        capacity: value.capacity,
-        rsvpDeadline: value.rsvpDeadline ? Timestamp.fromDate(value.rsvpDeadline) : null,
-        attendeeCount: 0,
-        coverImageUrl: null,
-        coverImagePublicId: null,
-        moderationStatus: "pending",
-        suppressionReason: null,
-        relevanceScore: 0,
-        aiCategory: null,
-        reviewedAt: null,
-        reviewedBy: null,
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp(),
-        publishedAt: status === "published" ? serverTimestamp() : null,
-      });
+      const eventId = await createHostedEvent(user, value, status);
       if (coverBlob) {
         try {
           await uploadEventCover(user, eventId, coverBlob);

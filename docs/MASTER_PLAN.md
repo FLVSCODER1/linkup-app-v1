@@ -84,6 +84,7 @@ Items are ordered. Skip an item only when it is blocked or too large for one wee
 
 - [ ] Move event create, update, publish, and delete operations behind verified server endpoints.
   - [x] Move host event deletion and failed-create rollback to a verified, owner-only server transaction; deny direct client deletes. See `docs/EVENT_DELETION.md`.
+  - [x] Move new event creation and duplicate-to-draft creation behind a verified server endpoint; derive host/school and deny direct client creates. See `docs/EVENT_CREATION.md`.
 - [ ] Finish draft UX: explicit save state, timestamps, delete confirmation, and reliable navigation.
 - [ ] Prevent a new draft from accidentally overwriting a published event.
 - [ ] Add event cancellation with attendee-facing status and organizer guidance.

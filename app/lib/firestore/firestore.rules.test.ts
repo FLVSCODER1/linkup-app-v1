@@ -368,13 +368,13 @@ describe("LinkUp Firestore trust boundaries", () => {
     await assertSucceeds(getDocs(districtFeed));
   });
 
-  it("allows verified hosts to create school or district events", async () => {
+  it("requires the server even for verified host school or district creation", async () => {
     const db = firestoreFor("alpha-student");
 
-    await assertSucceeds(
+    await assertFails(
       setDoc(doc(db, "events", "host-school-event"), hostEventData())
     );
-    await assertSucceeds(
+    await assertFails(
       setDoc(
         doc(db, "events", "host-district-event"),
         hostEventData({ visibility: "district" })
@@ -382,11 +382,11 @@ describe("LinkUp Firestore trust boundaries", () => {
     );
   });
 
-  it("allows every event category exposed by the creation form", async () => {
+  it("denies direct creation for every supported event category", async () => {
     const db = firestoreFor("alpha-student");
 
     for (const category of EVENT_CATEGORIES) {
-      await assertSucceeds(
+      await assertFails(
         setDoc(
           doc(db, "events", `host-${category}-event`),
           hostEventData({ category })
@@ -489,7 +489,7 @@ describe("LinkUp Firestore trust boundaries", () => {
         updatedAt: serverTimestamp(),
       })
     );
-    await assertSucceeds(
+    await assertFails(
       setDoc(
         doc(db, "events", "no-cover-event"),
         hostEventData()
@@ -519,7 +519,9 @@ describe("LinkUp Firestore trust boundaries", () => {
     const db = firestoreFor("alpha-student");
     const eventRef = doc(db, "events", "host-visibility-event");
 
-    await assertSucceeds(setDoc(eventRef, hostEventData()));
+    await testEnvironment.withSecurityRulesDisabled(async (context) => {
+      await setDoc(doc(context.firestore(), "events", eventRef.id), hostEventData());
+    });
     await assertSucceeds(
       updateDoc(eventRef, {
         visibility: "district",

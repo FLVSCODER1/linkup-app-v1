@@ -280,14 +280,8 @@ service cloud.firestore {
           || request.auth.uid == resource.data.createdBy
         );
 
-      allow create: if isVerified()
-        && validHostEventData(request.resource.data)
-        && validHostEventCreationData(request.resource.data)
-        && validCoverImageData(request.resource.data, eventId)
-        && request.resource.data.createdBy == request.auth.uid
-        && request.resource.data.status in ['draft', 'published']
-        && request.resource.data.school == userSchool()
-        && request.resource.data.district == userDistrict();
+      // Creation derives identity, school, moderation and audit fields server-side.
+      allow create: if false;
 
       allow update: if isVerified()
         && request.auth.uid == resource.data.createdBy
