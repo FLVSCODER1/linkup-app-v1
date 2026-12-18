@@ -161,6 +161,12 @@ export default function LoginPage() {
           </Link>
         </p>
 
+        <p className="mt-4 text-center text-sm">
+          <Link href="/status" className="inline-flex min-h-11 items-center font-semibold text-[#25306b] underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4">
+            Build status
+          </Link>
+        </p>
+
         {message && (
           <p
             aria-live="polite"
