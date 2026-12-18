@@ -68,11 +68,10 @@ Profile privacy, immutable school assignment, interest authorization and migrati
 tooling are covered by PR #25. Production migration still requires approved
 backups, a maintenance window and authorized project access. Do not run it here.
 
-- [x] Bound calendar downloads while streaming and close private-address/DNS validation gaps.
 - [x] Protect legacy email-bearing profiles, make new profile emails private, lock existing school assignments, and authorize interest signals.
 - [ ] Approve and run a backed-up migration of legacy public profile email/surname fields; verify people screens against migrated test data before rollout.
 - [x] Add an explicit-project, dry-run-first private-profile migration with conflict protection, transactional writes, pagination and restart tests.
-- [ ] Bound calendar downloads while streaming and close private-address/DNS validation gaps.
+- [x] Bound calendar downloads while streaming and close private-address/DNS validation gaps.
 - [ ] Verify the complete event lifecycle and establish reporting/blocking plus a responsible moderation contact before pilot expansion.
 
 Items are ordered. Skip an item only when it is blocked or too large for one weekly pull request; record why in the new pull request.
